@@ -46,7 +46,7 @@ main{flex:1;min-height:0;overflow-y:auto}
 .row2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .end{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
 :is(.btn,.chip,.cb,.ic,.mk,nav button,.tg):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-input[type=text],input[type=date],input[type=time],textarea.f{font:18px var(--serif);color:var(--ink);background:#fff;border:0;border-bottom:1px solid #cfcfcf;padding:8px 0;min-height:44px;width:100%;outline:none;border-radius:0}
+input[type=text],input[type=search],input[type=date],input[type=time],textarea.f{font:18px var(--serif);color:var(--ink);background:#fff;border:0;border-bottom:1px solid #cfcfcf;padding:8px 0;min-height:44px;width:100%;outline:none;border-radius:0}
 textarea.f{border:1px solid #cfcfcf;padding:10px;font-size:14px;resize:vertical}
 input:focus,textarea.f:focus{border-color:var(--ink)}
 /* Fortschritt */
@@ -115,6 +115,22 @@ input:focus,textarea.f:focus{border-color:var(--ink)}
 .ph{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
 .stx{font:17px/1.7 var(--serif);color:var(--ink);background:transparent;border:0;outline:none;resize:vertical;min-height:110px;padding:0;width:100%}
 .stx::placeholder{color:#b5b5b5}
+/* Suche, Listenoptionen, Bearbeiten */
+.chipbar{display:flex;align-items:flex-start;gap:6px}
+.chipbar .chips{flex:1}
+.tools{display:flex}
+.tools .ic{margin:-2px -6px 0 0}
+.ic.on{color:var(--ink)}
+input[type=search]{-webkit-appearance:none;appearance:none}
+.qa .mi{width:26px;flex:0 0 26px}
+.edit{display:flex;flex-direction:column;gap:14px;padding:16px;background:var(--wash);border-radius:14px;margin:0 0 14px}
+.steps .edit{margin:4px 0 10px}
+.eg{display:flex;flex-direction:column}
+.selrow{display:flex;gap:10px;align-items:center}
+.selrow .btn{min-height:40px;font-size:14px;padding:0 16px;flex:none}
+select{flex:1;min-width:0;font:16px var(--serif);min-height:44px;border:0;border-bottom:1px solid #cfcfcf;background:transparent;color:var(--ink);border-radius:0}
+.step .ic{margin:-8px -12px -8px 0;color:var(--faint)}
+.sacts{padding:2px 0 10px 34px;border:0}
 /* Erledigt */
 .big{display:flex;align-items:baseline;gap:14px}
 .big b{font-size:64px;line-height:1;font-weight:600}
@@ -186,6 +202,7 @@ const I={
  next:(s,w)=>sv('<path d="M4 12h15M13 6l6 6-6 6"/>',s,w),
  check:(n=14)=>sv('<path d="M6 12.5l4 4L18 8"/>',n,2.6),
  steps:(s,w)=>sv('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',s,w),
+ search:()=>sv('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',20,1.8),
  up:()=>sv('<path d="M6 15l6-6 6 6"/>',20,1.8),
  down:()=>sv('<path d="M6 9l6 6 6-6"/>',20,1.8),
  dots:()=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>`,
@@ -366,36 +383,52 @@ function listCount(L){let n=0;for(const t of openTasks()){if(inList(L,t))n++;n+=
 function vLists(){
  const open=openTasks();
  if(S.cur!=='master'&&!S.lists.some(l=>l.id===S.cur))S.cur='master';
- const chips=`<button class="chip ${S.cur==='master'?'on':''}" data-act="list" data-v="master">Masterliste ${open.length}</button>`
+ const L=S.lists.find(l=>l.id===S.cur);
+ const q=(U.q||'').trim().toLowerCase();
+ const hit=x=>!q||x.text.toLowerCase().includes(q);
+ const tHit=t=>hit(t)||openSteps(t).some(hit);
+ const chips=`<button class="chip ${!L?'on':''}" data-act="list" data-v="master">Masterliste ${open.length}</button>`
   +S.lists.map(l=>`<button class="chip ${S.cur===l.id?'on':''}" data-act="list" data-v="${l.id}">${esc(l.name)} ${listCount(l)}${l.max?'/'+l.max:''}</button>`).join('')
   +`<button class="chip" data-act="newList" aria-label="Neue Liste">+</button>`;
+ const tools=`<div class="tools"><button class="ic ${U.searchOpen?'on':''}" data-act="search" aria-label="Suchen" aria-expanded="${!!U.searchOpen}">${I.search()}</button>${L?`<button class="ic ${U.lopt?'on':''}" data-act="lopt" aria-label="Listenoptionen" aria-expanded="${!!U.lopt}">${I.dots()}</button>`:''}</div>`;
  const nl=U.newList?`<div class="panel"><label><span class="lab">Name der neuen Liste</span><input type="text" id="nl" maxlength="24" enterkeyhint="done"></label><div class="row2"><button class="btn link" data-act="newList">Abbrechen</button><button class="btn" data-act="mkList">Anlegen</button></div></div>`:'';
- const L=S.lists.find(l=>l.id===S.cur);
+ const srch=U.searchOpen?`<div class="qa open"><span class="mi">${I.search()}</span><label for="sq" class="sr">Suchen</label><input type="search" id="sq" placeholder="${L?'In '+esc(L.name)+' suchen':'In der Masterliste suchen'}" value="${esc(U.q||'')}" autocomplete="off" enterkeyhint="search"></div>`:'';
+ const lopt=L&&U.lopt?`<div class="panel"><label><span class="lab">Name der Liste</span><input type="text" id="lname" maxlength="24" value="${esc(L.name)}" enterkeyhint="done"></label>
+  <div class="end"><button class="btn out" data-act="lrename">Umbenennen</button></div>
+  <div><span class="lab">Höchstens so viele Einträge</span><div class="chips">${[0,3,5,10].map(m=>`<button class="chip ${(L.max||0)===m?'on':''}" data-act="lmax" data-v="${m}">${m||'Keine Grenze'}</button>`).join('')}</div></div>
+  <div class="row2"><button class="btn link" data-act="lclear">${U.confirm==='lclear'?'Wirklich leeren?':'Liste leeren'}</button>${L.id!=='heute'?`<button class="btn link" data-act="delList">${U.confirm==='list'?'Wirklich löschen?':'Liste löschen'}</button>`:''}</div>
+  <p class="txt" style="font-size:14px">Leeren nimmt nur die Einträge aus dieser Liste. In der Masterliste bleiben sie erhalten.</p></div>`:'';
  const qa=U.qaOpen?`<div class="qa open"><button class="add" data-act="qa" aria-label="Aufgabe hinzufügen" aria-expanded="true">+</button><label for="qa" class="sr">Neue Aufgabe</label><input type="text" id="qa" placeholder="Neue Aufgabe${L?' für '+esc(L.name):''}" enterkeyhint="done" autocomplete="off"></div>`
   :`<div class="qa"><button class="add" data-act="qa" aria-label="Neue Aufgabe" aria-expanded="false">+</button></div>`;
+ const none='<p class="empty">Keine Treffer.</p>';
  let body='';
  if(!L){
-  body=(open.length?`<div class="rows">${sorted(open).map(t=>taskRow(t,'master')).join('')}</div>`:'<p class="empty">Noch nichts geparkt. Starte mit einem Dump oder tippe auf das Plus.</p>')+qa;
+  const shown=sorted(open.filter(tHit));
+  body=(open.length?(shown.length?`<div class="rows">${shown.map(t=>taskRow(t,'master',q&&!hit(t)&&openSteps(t).some(hit))).join('')}</div>`:none):'<p class="empty">Noch nichts geparkt. Starte mit einem Dump oder tippe auf das Plus.</p>')+qa;
  }else{
-  const tasks=sorted(open.filter(t=>inList(L,t)));
-  const steps=[];for(const t of sorted(open))for(const s of openSteps(t))if(inList(L,s))steps.push([t,s]);
+  const tasks=sorted(open.filter(t=>inList(L,t)&&tHit(t)));
+  const steps=[];for(const t of sorted(open))for(const s of openSteps(t))if(inList(L,s)&&(hit(s)||hit(t)))steps.push([t,s]);
   let done=0,total=0;
   for(const t of S.items){if(inList(L,t)&&(t.status==='open'||(t.status==='done'&&isToday(t.doneAt)))){total++;if(t.status==='done'||t.struck)done++}
    for(const s of t.steps||[])if(inList(L,s)&&!s.auto&&(s.status==='open'&&t.status==='open'||(s.status==='done'&&isToday(s.doneAt)))){total++;if(s.status==='done'||s.struck)done++}}
   const full=L.max&&listCount(L)>=L.max;
   if(total)$('#hs').textContent=done+' von '+total+' erledigt';
-  const rows=steps.map(([t,s])=>stepRow(t,s,L)).join('')+tasks.map(t=>taskRow(t,'list')).join('');
-  body=`${total?`<div class="prog" role="img" aria-label="${done} von ${total} erledigt"><i style="width:${Math.round(done/total*100)}%"></i></div>`:''}
-   ${rows?`<div class="rows">${rows}</div>`:'<p class="empty">Noch leer. Hol dir unten etwas aus der Masterliste.</p>'}${qa}
-   <div class="sec"><h2>Aus der Masterliste holen</h2>${full?`<p class="txt">${esc(L.name)} ist voll. Erst etwas erledigen, dann nachlegen.</p>`:pickList(L)}</div>
-   ${L.id!=='heute'?`<div class="end"><button class="btn link" data-act="delList">${U.confirm==='list'?'Wirklich löschen?':'Liste löschen'}</button></div>`:''}`;
+  const rows=steps.map(([t,s])=>stepRow(t,s,L)).join('')+tasks.map(t=>taskRow(t,'list',q&&!hit(t))).join('');
+  body=`${total&&!q?`<div class="prog" role="img" aria-label="${done} von ${total} erledigt"><i style="width:${Math.round(done/total*100)}%"></i></div>`:''}
+   ${rows?`<div class="rows">${rows}</div>`:q?none:'<p class="empty">Noch leer. Hol dir unten etwas aus der Masterliste.</p>'}${qa}
+   <div class="sec"><h2>Aus der Masterliste holen</h2>${full?`<p class="txt">${esc(L.name)} ist voll. Erst etwas erledigen, dann nachlegen.</p>`:pickList(L,tHit,hit)}</div>`;
  }
- page('Listen',`<div class="chips">${chips}</div>${nl}${body}`);
- if(U.newList)$('#nl').focus();else if(U.qaFocus){U.qaFocus=false;$('#qa').focus()}else if(U.stepFocus){U.stepFocus=false;const f=$('#ns');if(f)f.focus()}
+ page('Listen',`<div class="chipbar"><div class="chips">${chips}</div>${tools}</div>${nl}${lopt}${srch}${body}`);
+ if(U.newList)$('#nl').focus();
+ else if(U.sqFocus){U.sqFocus=false;const f=$('#sq');f.focus();f.setSelectionRange(f.value.length,f.value.length)}
+ else if(U.qaFocus){U.qaFocus=false;$('#qa').focus()}
+ else if(U.stepFocus){U.stepFocus=false;const f=$('#ns');if(f)f.focus()}
+ else if(U.edFocus){U.edFocus=false;const f=$('#ed');if(f)f.focus()}
 }
-function pickList(L){
+function pickList(L,tHit,hit){
  const out=[];
  for(const t of sorted(openTasks())){
+  if(!tHit(t))continue;
   const os=openSteps(t),tIn=inList(L,t),sFree=os.filter(s=>!inList(L,s));
   if(tIn&&!sFree.length)continue;
   let h=`<div class="pick">${markIc(t)||'<span style="width:18px;flex:0 0 18px"></span>'}<span class="rt">${esc(t.text)}${t.due||t.slot?`<span class="sub">${esc(subOf(Object.assign({},t,{steps:[]})))}</span>`:''}</span>${tIn?'<span class="inl">in Liste</span>':`<button class="add" data-act="addTo" data-id="${t.id}" data-v="${L.id}" aria-label="${esc(t.text)} zu ${esc(L.name)} hinzufügen">+</button>`}</div>`;
@@ -404,13 +437,29 @@ function pickList(L){
  }
  return out.length?`<div>${out.join('')}</div>`:'<p class="txt">Nichts mehr da, alles ist schon in dieser Liste.</p>';
 }
-function taskRow(t,ctx){
- const st=!!t.struck,sub=subOf(t),hasSteps=t.steps.length>0,exp=hasSteps&&S.exp.includes(t.id);
+/* Bearbeiten */
+function editPanel(t,s){
+ const others=sorted(openTasks().filter(x=>x.id!==t.id));
+ const opt=x=>`<option value="${x.id}">${esc(x.text)}</option>`;
+ const head=`<label><span class="lab">${s?'Schritt':'Aufgabe'}</span><input type="text" id="ed" value="${esc((s||t).text)}" enterkeyhint="done"></label>
+  <div class="row2"><button class="btn link" data-act="edCancel">Abbrechen</button><button class="btn" data-act="edSave">Speichern</button></div>`;
+ if(!s)return `<div class="edit">${head}
+  ${others.length?`<div class="eg"><span class="lab">Als Schritt einordnen unter</span><div class="selrow"><select id="edTo" aria-label="Zielaufgabe">${others.map(opt).join('')}</select><button class="btn out" data-act="edToStep">Einordnen</button></div></div>
+  <div class="eg"><span class="lab">Zusammenführen mit (diese Aufgabe geht in der gewählten auf, Schritte und Listen werden übernommen)</span><div class="selrow"><select id="edMg" aria-label="Aufgabe zum Zusammenführen">${others.map(opt).join('')}</select><button class="btn out" data-act="edMerge">Zusammenführen</button></div></div>`:''}</div>`;
+ const sib=openSteps(t).filter(x=>x.id!==s.id);
+ return `<div class="edit">${head}
+  <div class="eg"><span class="lab">Verschieben</span><div class="selrow"><select id="edMv" aria-label="Ziel"><option value="">Als eigene Aufgabe</option>${others.map(opt).join('')}</select><button class="btn out" data-act="edMove">Verschieben</button></div></div>
+  ${sib.length?`<div class="eg"><span class="lab">Mit einem anderen Schritt verbinden</span><div class="selrow"><select id="edJn" aria-label="Schritt">${sib.map(x=>`<option value="${x.id}">${esc(x.text)}</option>`).join('')}</select><button class="btn out" data-act="edJoin">Verbinden</button></div></div>`:''}
+  <div class="end"><button class="btn link" data-act="sdel" data-id="${t.id}" data-s="${s.id}">${U.confirm==='s'+s.id?'Wirklich löschen?':'Schritt löschen'}</button></div></div>`;
+}
+function taskRow(t,ctx,forceExp){
+ const st=!!t.struck,sub=subOf(t),hasSteps=t.steps.length>0,exp=hasSteps&&(forceExp||S.exp.includes(t.id));
  let acts='';
- if(U.open===t.id){
+ if(U.edit===t.id)acts=editPanel(t);
+ else if(U.open===t.id){
   const ls=ctx==='master'?S.lists.filter(l=>!inList(l,t)).map(l=>`<button class="btn out" data-act="addTo" data-id="${t.id}" data-v="${l.id}">Zu ${esc(l.name)}</button>`).join(''):`<button class="btn out" data-act="rmFrom" data-id="${t.id}">Aus Liste nehmen</button>`;
   const cal=(t.due?`<a class="btn out" href="${esc(calLink(t,'due'))}" target="_blank" rel="noopener">Datum in Kalender</a>`:'')+(t.slot?`<a class="btn out" href="${esc(calLink(t,'slot'))}" target="_blank" rel="noopener">Zeitslot in Kalender</a>`:'');
-  acts=`<div class="acts"><button class="btn" data-act="finishItem" data-id="${t.id}">Abschließen</button>${ls}${cal}<button class="btn out" data-act="del" data-id="${t.id}">${U.confirm===t.id?'Wirklich löschen?':'Löschen'}</button></div>`;
+  acts=`<div class="acts"><button class="btn" data-act="finishItem" data-id="${t.id}">Abschließen</button><button class="btn out" data-act="edit" data-id="${t.id}">Bearbeiten</button>${ls}${cal}<button class="btn out" data-act="del" data-id="${t.id}">${U.confirm===t.id?'Wirklich löschen?':'Löschen'}</button></div>`;
  }
  const steps=exp?`<div class="steps">${t.steps.map(s=>stepLine(t,s)).join('')}${U.addStep===t.id?`<div class="step"><span class="sp">+</span><label for="ns" class="sr">Neuer Schritt</label><input type="text" id="ns" class="nsi" placeholder="Neuer Schritt" enterkeyhint="done" autocomplete="off"></div>`:`<button class="step addst" data-act="addStep" data-id="${t.id}"><span class="sp">+</span>Schritt</button>`}</div>`:'';
  return `<div class="task${exp?' exp':''}"><div class="row ${st?'struck':''}" ${st?`data-swipe="${t.id}"`:''}><button class="cb ${st?'on':''}" data-act="strike" data-id="${t.id}" aria-label="${st?'Nicht mehr abhaken':'Abhaken'}">${st?I.check():''}</button>
@@ -418,17 +467,23 @@ function taskRow(t,ctx){
   ${hasSteps&&!st?`<button class="ic" data-act="exp" data-id="${t.id}" aria-label="${exp?'Schritte zuklappen':'Schritte aufklappen'}" aria-expanded="${exp}">${exp?I.up():I.down()}</button>`:''}
   <button class="ic" data-act="more" data-id="${t.id}" aria-label="Aktionen" aria-expanded="${U.open===t.id}">${I.dots()}</button></div>${acts}${steps}</div>`;
 }
+function stepActs(t,s,inListRow){
+ const k='s'+s.id;
+ if(U.edit===k)return editPanel(t,s);
+ if(U.open!==k)return '';
+ return `<div class="acts${inListRow?'':' sacts'}"><button class="btn out" data-act="edit" data-id="${k}">Bearbeiten</button>${inListRow?`<button class="btn out" data-act="rmFrom" data-id="${t.id}" data-s="${s.id}">Aus Liste nehmen</button>`:''}<button class="btn out" data-act="sdel" data-id="${t.id}" data-s="${s.id}">${U.confirm==='s'+s.id?'Wirklich löschen?':'Löschen'}</button></div>`;
+}
 function stepLine(t,s){
- const done=s.status==='done',st=!done&&s.struck,key=t.id+'|'+s.id;
+ const done=s.status==='done',st=!done&&s.struck,key=t.id+'|'+s.id,k='s'+s.id;
  return `<div class="step ${done?'done':''} ${st?'struck':''}" ${st?`data-swipe="${key}"`:''}><button class="scb ${done||st?'on':''}" data-act="${done?'sreopen':'sstrike'}" data-id="${t.id}" data-s="${s.id}" aria-label="${done?'Schritt wieder öffnen':st?'Nicht mehr abhaken':'Schritt abhaken'}">${done||st?I.check(11):''}</button>
-  <span class="st">${esc(s.text)}${st?'<span class="sub">Nach rechts wischen zum Abschließen</span>':''}</span></div>`;
+  <span class="st">${esc(s.text)}${st?'<span class="sub">Nach rechts wischen zum Abschließen</span>':''}</span>
+  <button class="ic" data-act="more" data-id="${k}" aria-label="Aktionen für Schritt" aria-expanded="${U.open===k}">${I.dots()}</button></div>${stepActs(t,s,false)}`;
 }
 function stepRow(t,s,L){
  const st=!!s.struck,key=t.id+'|'+s.id,k='s'+s.id;
- const acts=U.open===k?`<div class="acts"><button class="btn out" data-act="rmFrom" data-id="${t.id}" data-s="${s.id}">Aus Liste nehmen</button></div>`:'';
  return `<div class="task"><div class="row ${st?'struck':''}" ${st?`data-swipe="${key}"`:''}><button class="cb ${st?'on':''}" data-act="sstrike" data-id="${t.id}" data-s="${s.id}" aria-label="${st?'Nicht mehr abhaken':'Schritt abhaken'}">${st?I.check():''}</button>
   <div class="rt"><span>${esc(s.text)}</span><span class="sub">${st?'Nach rechts wischen zum Abschließen':'Schritt zu: '+esc(t.text)}</span></div>
-  <button class="ic" data-act="more" data-id="${k}" aria-label="Aktionen" aria-expanded="${U.open===k}">${I.dots()}</button></div>${acts}</div>`;
+  <button class="ic" data-act="more" data-id="${k}" aria-label="Aktionen" aria-expanded="${U.open===k}">${I.dots()}</button></div>${stepActs(t,s,true)}</div>`;
 }
 
 /* ---------- ERLEDIGT ---------- */
@@ -484,10 +539,11 @@ const swEnd=e=>{if(!sw||e.pointerId!==sw.id)return;const {r,dx,on}=sw;sw=null;if
 document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
 
 /* ---------- AKTIONEN ---------- */
+function edTarget(){const k=U.edit;if(!k)return[];const ft=find(k);if(ft)return[ft,null];if(k[0]==='s'){for(const t of S.items){const s=(t.steps||[]).find(x=>x.id===k.slice(1));if(s)return[t,s]}return[]}return[find(k),null]}
 const stepOf=el=>{const t=find(el.dataset.id);return [t,t&&el.dataset.s?t.steps.find(x=>x.id===el.dataset.s):null]};
 const A={
  ov:()=>{ovSet(!U.ov)},
- tab:el=>{S.tab=el.dataset.v;U.planId=null;U.pickFor=null;U.qaOpen=false;U.addStep=null;U.open=null;U.confirm=null;save();render()},
+ tab:el=>{S.tab=el.dataset.v;U.edit=null;U.lopt=false;U.planId=null;U.pickFor=null;U.qaOpen=false;U.addStep=null;U.open=null;U.confirm=null;save();render()},
  finish:()=>{
   const ls=lines(S.draft);
   if(!ls.length){toast('Noch nichts aufgeschrieben');return}
@@ -518,8 +574,35 @@ const A={
  finishItem:el=>{const t=find(el.dataset.id);if(t){completeTask(t);U.open=null;save();render()}},
  exp:el=>{const id=el.dataset.id;S.exp=S.exp.includes(id)?S.exp.filter(x=>x!==id):S.exp.concat(id);if(U.addStep===id)U.addStep=null;save();vLists()},
  addStep:el=>{U.addStep=el.dataset.id;U.stepFocus=true;vLists()},
- more:el=>{U.open=U.open===el.dataset.id?null:el.dataset.id;U.confirm=null;vLists()},
- list:el=>{S.cur=el.dataset.v;if(U.qaOpen)U.qaFocus=true;U.open=null;U.confirm=null;save();vLists()},
+ more:el=>{U.open=U.open===el.dataset.id?null:el.dataset.id;U.edit=null;U.confirm=null;vLists()},
+ search:()=>{U.searchOpen=!U.searchOpen;if(U.searchOpen)U.sqFocus=true;else U.q='';vLists()},
+ lopt:()=>{U.lopt=!U.lopt;U.confirm=null;vLists()},
+ lrename:()=>{const L=S.lists.find(l=>l.id===S.cur),n=($('#lname').value||'').trim();if(!L)return;if(!n){toast('Gib der Liste einen Namen');return}L.name=n.slice(0,24);save();toast('Umbenannt');vLists()},
+ lmax:el=>{const L=S.lists.find(l=>l.id===S.cur);if(!L)return;const m=Number(el.dataset.v);if(m)L.max=m;else delete L.max;save();vLists()},
+ lclear:()=>{if(U.confirm!=='lclear'){U.confirm='lclear';vLists();return}const id=S.cur;
+  S.items.forEach(i=>{i.lists=i.lists.filter(x=>x!==id);for(const s of i.steps||[])s.lists=s.lists.filter(x=>x!==id)});U.confirm=null;save();toast('Liste geleert');vLists()},
+ edit:el=>{U.edit=el.dataset.id;U.open=null;U.confirm=null;U.edFocus=true;vLists()},
+ edCancel:()=>{U.edit=null;vLists()},
+ edSave:()=>{const v=($('#ed').value||'').trim();if(!v){toast('Der Text darf nicht leer sein');return}
+  const [t,s]=edTarget();if(!t)return;(s||t).text=v;t.edited=Date.now();U.edit=null;save();toast('Gespeichert');vLists()},
+ edToStep:()=>{const [t]=edTarget(),B=find($('#edTo').value);if(!t||!B)return;
+  B.steps.push({id:uid(),text:t.text,created:t.created,status:'open',lists:t.lists.slice()},...t.steps);
+  B.edited=Date.now();S.items=S.items.filter(x=>x.id!==t.id);if(!S.exp.includes(B.id))S.exp.push(B.id);U.edit=null;save();toast('Als Schritt unter „'+B.text+'“ eingeordnet');vLists()},
+ edMerge:()=>{const [t]=edTarget(),B=find($('#edMg').value);if(!t||!B)return;
+  B.steps=B.steps.concat(t.steps);for(const l of t.lists)if(!B.lists.includes(l))B.lists.push(l);
+  if(!B.due&&t.due)B.due=t.due;if(!B.slot&&t.slot)B.slot=t.slot;B.created=Math.min(B.created,t.created);B.edited=Date.now();
+  S.items=S.items.filter(x=>x.id!==t.id);U.edit=null;save();toast('Mit „'+B.text+'“ zusammengeführt');vLists()},
+ edMove:()=>{const [t,s]=edTarget(),to=$('#edMv').value;if(!s)return;
+  t.steps=t.steps.filter(x=>x.id!==s.id);delete s.struck;
+  if(!to){S.items.push({id:uid(),text:s.text,created:s.created,status:'open',lists:s.lists,steps:[]});toast('Ist jetzt eine eigene Aufgabe')}
+  else{const B=find(to);if(!B)return;B.steps.push(s);B.edited=Date.now();if(!S.exp.includes(B.id))S.exp.push(B.id);toast('Zu „'+B.text+'“ verschoben')}
+  U.edit=null;save();vLists()},
+ edJoin:()=>{const [t,s]=edTarget(),o=t&&t.steps.find(x=>x.id===$('#edJn').value);if(!s||!o)return;
+  s.text=s.text+', '+o.text;for(const l of o.lists)if(!s.lists.includes(l))s.lists.push(l);t.steps=t.steps.filter(x=>x.id!==o.id);
+  U.edit=null;save();toast('Schritte verbunden');vLists()},
+ sdel:el=>{const [t,s]=stepOf(el);if(!s)return;const k='s'+s.id;if(U.confirm!==k){U.confirm=k;vLists();return}
+  t.steps=t.steps.filter(x=>x.id!==s.id);U.confirm=null;U.edit=null;U.open=null;save();vLists()},
+ list:el=>{S.cur=el.dataset.v;U.lopt=false;U.edit=null;if(U.qaOpen)U.qaFocus=true;U.open=null;U.confirm=null;save();vLists()},
  qa:()=>{if(!U.qaOpen){U.qaOpen=true;U.qaFocus=true;vLists();return}
   const t=($('#qa').value||'').trim();if(!t){U.qaOpen=false;vLists();return}
   const it={id:uid(),text:t,created:Date.now(),status:'open',lists:[],steps:[]};S.items.push(it);
@@ -530,7 +613,7 @@ const A={
  mkList:()=>{const n=($('#nl').value||'').trim();if(!n){toast('Gib der Liste einen Namen');return}
   const id=uid();S.lists.push({id,name:n.slice(0,24)});S.cur=id;U.newList=false;save();vLists()},
  delList:()=>{if(U.confirm!=='list'){U.confirm='list';vLists();return}
-  const id=S.cur;S.lists=S.lists.filter(l=>l.id!==id);S.items.forEach(i=>{i.lists=i.lists.filter(x=>x!==id);for(const s of i.steps||[])s.lists=s.lists.filter(x=>x!==id)});S.cur='master';U.confirm=null;save();vLists()},
+  const id=S.cur;S.lists=S.lists.filter(l=>l.id!==id);S.items.forEach(i=>{i.lists=i.lists.filter(x=>x!==id);for(const s of i.steps||[])s.lists=s.lists.filter(x=>x!==id)});S.cur='master';U.confirm=null;U.lopt=false;save();vLists()},
  addTo:el=>{const [t,s]=stepOf(el),L=S.lists.find(l=>l.id===el.dataset.v),o=s||t;if(!o||!L)return;
   if(L.max&&listCount(L)>=L.max){toast(L.name+' ist voll');return}
   if(!o.lists.includes(L.id))o.lists.push(L.id);U.open=null;save();vLists();if(S.cur==='master')toast('Zu '+L.name+' hinzugefügt')},
@@ -546,11 +629,14 @@ function addStepNow(){const t=find(U.addStep),v=($('#ns').value||'').trim();if(!
  if(!v){U.addStep=null;vLists();return}
  t.steps.push({id:uid(),text:v,created:Date.now(),status:'open',lists:[]});t.edited=Date.now();U.stepFocus=true;save();vLists()}
 document.addEventListener('click',e=>{if(swallow){e.preventDefault();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=A[el.dataset.act];if(f)f(el,e)});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){U.q=e.target.value;U.sqFocus=true;vLists()}});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pick;if(k){keep();U.pick[k]=e.target.value;vSort()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
  if(e.target.id==='nl'){e.preventDefault();A.mkList()}
  if(e.target.id==='qa'){e.preventDefault();A.qa()}
- if(e.target.id==='ns'){e.preventDefault();addStepNow()}});
+ if(e.target.id==='ns'){e.preventDefault();addStepNow()}
+ if(e.target.id==='ed'){e.preventDefault();A.edSave()}
+ if(e.target.id==='lname'){e.preventDefault();A.lrename()}});
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
