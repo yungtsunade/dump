@@ -1,17 +1,16 @@
-# Brain Dump
+# Dump
 
-Kleine Handy-App für den regelmäßigen Brain Dump – im Writy-Look.
+Kleine Handy-App (PWA) für den regelmäßigen Brain Dump: alles aus dem Kopf schreiben, planen, Schritt für Schritt erledigen.
 
-1. **Dump** – alles raus, Bulletpoints entstehen automatisch.
-2. **Sortieren** – jeder Punkt bekommt eine Markierung: ⭕ Datum, ⭐ Zeitslot (beide mit Google-Kalender-Link) oder ➡ nächster Schritt.
-3. **Listen** – Masterliste plus eigene Listen (HEUTE max. 5).
-4. **Erledigt** – das Beweisglas.
+- **Dump** – leeres Blatt, Bulletpoints entstehen automatisch.
+- **Planen** – Datum, Zeitslot und/oder Schritte (Datum und Zeitslot mit Google-Kalender-Link).
+- **Listen** – Masterliste plus eigene Listen (Heute max. 5), Suche, Bearbeiten.
+- **Erledigt** – alles Geschaffte nach Tagen.
 
-Alle Daten bleiben lokal im Browser des Geräts. Sicherung unter OPTIONEN.
+Alle Daten bleiben lokal im Browser des Geräts (Speicherschlüssel `braindump-v1` – bitte nicht ändern, sonst sind die Daten nicht mehr auffindbar). Sicherung unter Optionen › Daten.
 
 ## Veröffentlichen (GitHub Pages)
 
-Alle Dateien in ein Repo hochladen → Settings → Pages → Branch `main`, Ordner `/ (root)`.
-Dann die Seite am Handy öffnen und „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ wählen.
+Settings → Pages → Branch `main`, Ordner `/ (root)`. Danach die Seite am Handy öffnen und „App installieren“ wählen.
 
 Bei Änderungen in `sw.js` die Versionsnummer in `CACHE` erhöhen.

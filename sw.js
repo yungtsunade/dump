@@ -1,4 +1,4 @@
-const CACHE='braindump-v17';
+const CACHE='braindump-v18';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192-d2.png','./icons/icon-512-d2.png','./icons/maskable-512-d2.png','./icons/apple-touch-icon-d2.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

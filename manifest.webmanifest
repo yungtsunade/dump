@@ -1,6 +1,6 @@
 {
-  "name": "Brain Dump",
-  "short_name": "Brain Dump",
+  "name": "Dump",
+  "short_name": "Dump",
   "description": "Gedanken parken, sortieren, erledigen.",
   "lang": "de",
   "start_url": "./",

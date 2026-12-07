@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Brain Dump</title>
+<title>Dump</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Brain Dump">
+<meta name="apple-mobile-web-app-title" content="Dump">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192-d2.png">
@@ -182,7 +182,7 @@ body.blank.ov .dfoot{display:flex;position:fixed;right:20px;left:20px;bottom:cal
 </head>
 <body>
 <div class="app">
-  <header><div id="bk"></div><h1 id="hd">Brain Dump</h1><span class="hs" id="hs"></span></header>
+  <header><div id="bk"></div><h1 id="hd">Dump</h1><span class="hs" id="hs"></span></header>
   <main id="main"></main>
   <nav id="nav" aria-label="Bereiche"></nav>
 </div>
@@ -260,7 +260,7 @@ function calLink(it,kind){
  let u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.text);
  if(kind==='due'&&it.due){const d=it.due.replace(/-/g,'');u+='&dates='+d+'/'+iso(addD(1,parseD(it.due))).replace(/-/g,'')}
  if(kind==='slot'&&it.slot){const s=new Date(it.slot.date+'T'+it.slot.time);const e=new Date(s.getTime()+(it.slot.dur||60)*60000);u+='&dates='+stamp(s)+'/'+stamp(e)+'&ctz='+encodeURIComponent(tz)}
- return u+'&details='+encodeURIComponent('Aus dem Brain Dump');
+ return u+'&details='+encodeURIComponent('Aus Dump');
 }
 const openSteps=it=>it.steps.filter(s=>s.status==='open');
 const nextStep=it=>openSteps(it)[0];
@@ -308,7 +308,7 @@ const lines=t=>String(t||'').split('\n').map(l=>l.replace(/^\s*(•|[-*]|\d+\.)\
 /* ---------- DUMP ---------- */
 function ovSet(on){U.ov=on;document.body.classList.toggle('ov',on);const t=$('#tg');t.setAttribute('aria-expanded',on);t.setAttribute('aria-label',on?'Leiste ausblenden':'Leiste einblenden')}
 function vDump(){
- $('#hd').textContent='Brain Dump';
+ $('#hd').textContent='Dump';
  $('#main').innerHTML=`<label for="ta" class="sr">Gedanken</label>
   <textarea id="ta" placeholder="Was geht dir durch den Kopf?" spellcheck="true"></textarea>
   <div class="dfoot"><span id="tm"></span><button class="btn" data-act="finish">Fertig</button></div>`;
@@ -525,7 +525,7 @@ function vDone(){
 
 /* ---------- OPTIONEN ---------- */
 const HELP=[
- ['So funktioniert Brain Dump','circle0',`<p>Die App hat einen einfachen Ablauf: <b>alles aus dem Kopf schreiben</b>, dann <b>planen</b>, dann <b>Schritt für Schritt erledigen</b>.</p>
+ ['So funktioniert Dump','circle0',`<p>Die App hat einen einfachen Ablauf: <b>alles aus dem Kopf schreiben</b>, dann <b>planen</b>, dann <b>Schritt für Schritt erledigen</b>.</p>
   <p>Alles, was du festhältst, landet in der <b>Masterliste</b>. Sie ist dein Parkplatz für Gedanken. Was dort steht, musst du dir nicht mehr merken.</p>
   <p>Blättere mit „Weiter“ durch die Anleitung. Du findest sie jederzeit unter Optionen › Hilfe.</p>`],
  ['1 · Dump','pen',`<p>Die App startet mit einem leeren Blatt. Schreib alles auf, was dir durch den Kopf geht: Aufgaben, Erledigungen, Ziele, Sorgen. Reihenfolge und Formulierung sind egal.</p>
