@@ -25,7 +25,7 @@ html,body{height:100%;margin:0;background:#fff}
 body{background:#fff;color:var(--ink);font:17px/1.5 var(--serif);-webkit-font-smoothing:antialiased}
 button,input,textarea{font-family:var(--serif)}
 .app{height:100dvh;display:flex;flex-direction:column}
-header{max-width:680px;width:100%;margin:0 auto;padding:calc(44px + env(safe-area-inset-top)) 24px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+header{max-width:680px;width:100%;margin:0 auto;padding:calc(44px + env(safe-area-inset-top)) 24px 8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px}
 h1{margin:0;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
 .hs{font-size:15px;color:var(--soft);white-space:nowrap}
 main{flex:1;min-height:0;overflow-y:auto}
@@ -131,6 +131,24 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 select{flex:1;min-width:0;font:16px var(--serif);min-height:44px;border:0;border-bottom:1px solid #cfcfcf;background:transparent;color:var(--ink);border-radius:0}
 .step .ic{margin:-8px -12px -8px 0;color:var(--faint)}
 .sacts{padding:2px 0 10px 34px;border:0}
+/* Optionen */
+#bk{flex-basis:100%}
+#bk:empty{display:none}
+.back{background:none;border:0;padding:0;margin:-12px 0 4px -6px;font:16px var(--serif);color:var(--soft);display:inline-flex;align-items:center;gap:2px;cursor:pointer;min-height:44px}
+.menu{display:flex;flex-direction:column}
+.mh{font-size:14px;color:var(--soft);margin-bottom:4px}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0;background:none;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:18px var(--serif);color:var(--ink);text-align:left;cursor:pointer}
+.mrow+.mrow{border-top:0}
+.mrow span:first-child{flex:1}
+.mrow svg{color:var(--faint)}
+.mv{color:var(--soft);font-size:16px}
+.dots{display:flex;gap:7px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.help{display:flex;flex-direction:column;gap:14px}
+.help h2{margin:0;font-size:26px;font-weight:600;line-height:1.2}
+.help p{margin:0;font-size:17px;line-height:1.6}
+.hic{color:var(--soft)}
 /* Erledigt */
 .big{display:flex;align-items:baseline;gap:14px}
 .big b{font-size:64px;line-height:1;font-weight:600}
@@ -164,7 +182,7 @@ body.blank.ov .dfoot{display:flex;position:fixed;right:20px;left:20px;bottom:cal
 </head>
 <body>
 <div class="app">
-  <header><h1 id="hd">Brain Dump</h1><span class="hs" id="hs"></span></header>
+  <header><div id="bk"></div><h1 id="hd">Brain Dump</h1><span class="hs" id="hs"></span></header>
   <main id="main"></main>
   <nav id="nav" aria-label="Bereiche"></nav>
 </div>
@@ -203,6 +221,8 @@ const I={
  check:(n=14)=>sv('<path d="M6 12.5l4 4L18 8"/>',n,2.6),
  steps:(s,w)=>sv('<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',s,w),
  search:()=>sv('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',20,1.8),
+ left:()=>sv('<path d="M15 6l-6 6 6 6"/>',20,1.8),
+ right:()=>sv('<path d="M9 6l6 6-6 6"/>',20,1.6),
  up:()=>sv('<path d="M6 15l6-6 6 6"/>',20,1.8),
  down:()=>sv('<path d="M6 9l6 6 6-6"/>',20,1.8),
  dots:()=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>`,
@@ -261,7 +281,7 @@ function renderNav(){$('#nav').innerHTML=TABS.map(([k,l,p])=>`<button data-act="
 
 function render(){
  document.body.classList.toggle('blank',S.tab==='dump');if(S.tab!=='dump')ovSet(false);
- renderNav();$('#hs').textContent='';
+ renderNav();$('#hs').textContent='';$('#bk').innerHTML='';
  ({dump:vDump,sort:vSort,lists:vLists,done:vDone,opt:vOpt})[S.tab]();
  $('#main').scrollTop=0;
 }
@@ -504,14 +524,59 @@ function vDone(){
 }
 
 /* ---------- OPTIONEN ---------- */
+const HELP=[
+ ['So funktioniert Brain Dump','circle0',`<p>Die App hat einen einfachen Ablauf: <b>alles aus dem Kopf schreiben</b>, dann <b>planen</b>, dann <b>Schritt für Schritt erledigen</b>.</p>
+  <p>Alles, was du festhältst, landet in der <b>Masterliste</b>. Sie ist dein Parkplatz für Gedanken. Was dort steht, musst du dir nicht mehr merken.</p>
+  <p>Blättere mit „Weiter“ durch die Anleitung. Du findest sie jederzeit unter Optionen › Hilfe.</p>`],
+ ['1 · Dump','pen',`<p>Die App startet mit einem leeren Blatt. Schreib alles auf, was dir durch den Kopf geht: Aufgaben, Erledigungen, Ziele, Sorgen. Reihenfolge und Formulierung sind egal.</p>
+  <p>Jede Zeile wird automatisch ein Punkt. Mit Enter beginnst du den nächsten.</p>
+  <p>Der Knopf oben rechts blendet die Leiste und „Fertig“ ein. Ein Timer läuft im Hintergrund (in den Optionen einstellbar). Wenn er abläuft, passiert nichts weiter, du kannst in Ruhe zu Ende schreiben.</p>`],
+ ['2 · Planen','sort',`<p>Nach „Fertig“ gehst du die Punkte einzeln durch. Jeder Punkt kann Markierungen bekommen, auch mehrere:</p>
+  <p><b>Datum</b>: Bis wann ist es dran, zum Beispiel ein Termin oder eine Frist.<br><b>Zeitslot</b>: Wann arbeitest du daran, mit Uhrzeit und Dauer.<br><b>Schritte</b>: Die Aufgabe in kleine Teile zerlegen, einen pro Zeile.</p>
+  <p>Datum und Zeitslot kannst du direkt in deinen Google-Kalender übernehmen. Mit „Ohne Markierung weiter“ parkst du einen Punkt einfach in der Masterliste.</p>`],
+ ['Tipp: gute Schritte','next',`<p>Ein guter Schritt ist so klein, dass du sofort anfangen könntest: ein <b>Verb und ein Ding</b>. Also „Kontoauszug suchen“ statt „Steuer machen“.</p>
+  <p>Unter Planen findest du außerdem „Aufgaben ohne Markierung“. Damit gehst du später alles durch, was noch keinen Plan hat.</p>`],
+ ['3 · Listen','list',`<p>Die <b>Masterliste</b> enthält alles. Daraus stellst du dir kleinere Listen zusammen: <b>Heute</b> (höchstens 5 Einträge, damit es überschaubar bleibt) und eigene Listen über das Plus.</p>
+  <p>Unter „Aus der Masterliste holen“ holst du ganze Aufgaben oder einzelne Schritte in eine Liste. Mit dem runden Plus unter der Liste fügst du neue Aufgaben direkt hinzu.</p>
+  <p>Die Lupe durchsucht die Liste. Die drei Punkte daneben öffnen die Listenoptionen: umbenennen, Obergrenze, leeren, löschen.</p>`],
+ ['4 · Erledigen','check',`<p>Tipp auf den Kreis vor einer Aufgabe oder einem Schritt: Er wird durchgestrichen. <b>Wisch ihn dann nach rechts weg</b>, und er ist erledigt.</p>
+  <p>Aufgaben mit Schritten klappst du mit dem kleinen Pfeil auf. Ist ein Schritt erledigt, rückt der nächste nach. Die ganze Aufgabe schließt du ab, wenn alles fertig ist, per Wischen oder über „Abschließen“ im Menü.</p>`],
+ ['5 · Bearbeiten','dots',`<p>Die drei Punkte an jeder Aufgabe und jedem Schritt öffnen das Menü. Unter „Bearbeiten“ kannst du:</p>
+  <p>den Text ändern,<br>eine Aufgabe als Schritt unter eine andere einordnen,<br>doppelte Aufgaben zusammenführen,<br>Schritte verschieben oder miteinander verbinden.</p>
+  <p>Tippst du auf den Text einer Aufgabe, öffnet sich wieder die Planung.</p>`],
+ ['6 · Erledigt','done',`<p>Hier sammelt sich alles, was du geschafft hast, nach Tagen sortiert, mit einem Zähler für die Woche. Ein Blick darauf hilft, wenn es zäh wird.</p>
+  <p>Versehentlich erledigt? Tipp auf das Häkchen, dann ist es wieder offen.</p>`],
+ ['Dein Rhythmus','circle0',`<p>Ein Brain Dump wirkt am besten regelmäßig und an einen festen Moment gebunden, zum Beispiel jeden Morgen am Schreibtisch oder abends vor dem Schlafen.</p>
+  <p>Deine Daten bleiben nur auf diesem Gerät. Kopiere unter Optionen › Daten ab und zu eine Sicherung.</p>`]
+];
+const HIC={circle0:()=>I.circle(28),pen:()=>sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>',28),sort:()=>sv('<path d="M4 7h16M7 12h10M10 17h4"/>',28),next:()=>I.next(28),list:()=>I.steps(28),check:()=>sv('<path d="M5 12.5l4.5 4.5L19 7"/>',28),dots:()=>I.dots(),done:()=>I.star(28)};
+const OPT={
+ main:['Optionen',null],
+ timer:['Dump-Timer','main'],
+ data:['Daten','main'],
+ help:['Hilfe','main']
+};
 function vOpt(){
+ const sub=U.optSub||'main',[title,back]=OPT[sub];
+ const backBtn=back?`<button class="back" data-act="osub" data-v="${back}">${I.left()}${OPT[back][0]}</button>`:'';
  const ch=(act,v,l,on)=>`<button class="chip ${on?'on':''}" data-act="${act}" data-v="${v}">${l}</button>`;
- page('Optionen',`<div class="sec" style="border:0;padding:0"><h2>Dump-Timer</h2><div class="chips">${ch('timer',5,'5 Minuten',S.timer===5)}${ch('timer',10,'10 Minuten',S.timer===10)}${ch('timer',0,'Aus',!S.timer)}</div></div>
- <div class="sec"><h2>Sicherung</h2><p class="txt">Deine Daten liegen nur auf diesem Gerät. Kopiere ab und zu eine Sicherung, zum Beispiel in eine Notiz.</p>
+ const item=(k,l,val)=>`<button class="mrow" data-act="osub" data-v="${k}"><span>${l}</span><span class="mv">${val||''}</span>${I.right()}</button>`;
+ let html='';
+ if(sub==='main')html=`<div class="menu"><div class="mh">Dump</div>${item('timer','Dump-Timer',S.timer?S.timer+' Minuten':'Aus')}</div>
+  <div class="menu"><div class="mh">Daten</div>${item('data','Sicherung und Löschen')}</div>
+  <div class="menu"><div class="mh">Hilfe</div>${item('help','Anleitung')}</div>`;
+ if(sub==='timer')html=`<p class="txt">Der Timer startet mit dem ersten Wort und zeigt dir, wie lange du schon schreibst. Ist die Zeit um, kannst du einfach weiterschreiben.</p>
+  <div class="chips">${ch('timer',5,'5 Minuten',S.timer===5)}${ch('timer',10,'10 Minuten',S.timer===10)}${ch('timer',15,'15 Minuten',S.timer===15)}${ch('timer',0,'Aus',!S.timer)}</div>`;
+ if(sub==='data')html=`<div class="sec" style="border:0;padding:0"><h2>Sicherung</h2><p class="txt">Deine Daten liegen nur auf diesem Gerät. Kopiere ab und zu eine Sicherung, zum Beispiel in eine Notiz.</p>
   <div><button class="btn out" data-act="copy">Sicherung kopieren</button></div>
   <label><span class="lab">Sicherung einfügen</span><textarea class="f" id="imp" rows="3"></textarea></label>
   <div><button class="btn out" data-act="imp">Wiederherstellen</button></div></div>
- <div class="sec"><h2>Alles löschen</h2><div><button class="btn" data-act="wipe">${U.confirm==='wipe'?'Wirklich alles löschen?':'Alle Daten löschen'}</button></div></div>`);
+  <div class="sec"><h2>Alles löschen</h2><p class="txt">Löscht alle Aufgaben, Schritte und Listen auf diesem Gerät.</p><div><button class="btn" data-act="wipe">${U.confirm==='wipe'?'Wirklich alles löschen?':'Alle Daten löschen'}</button></div></div>`;
+ if(sub==='help'){const n=U.helpPage||0,[h,ic,body]=HELP[n];
+  html=`<div class="dots" role="img" aria-label="Seite ${n+1} von ${HELP.length}">${HELP.map((_,k)=>`<i class="${k===n?'on':''}"></i>`).join('')}</div>
+  <div class="help"><span class="hic">${HIC[ic]()}</span><h2>${h}</h2>${body}</div>
+  <div class="row2"><button class="btn link" data-act="hpage" data-v="${n-1}" ${n?'':'disabled'}>Zurück</button>${n<HELP.length-1?`<button class="btn" data-act="hpage" data-v="${n+1}">Weiter</button>`:`<button class="btn" data-act="tab" data-v="dump">Los geht’s</button>`}</div>`}
+ page(title,html);$('#bk').innerHTML=backBtn;
 }
 
 /* ---------- Abschließen ---------- */
@@ -543,7 +608,7 @@ function edTarget(){const k=U.edit;if(!k)return[];const ft=find(k);if(ft)return[
 const stepOf=el=>{const t=find(el.dataset.id);return [t,t&&el.dataset.s?t.steps.find(x=>x.id===el.dataset.s):null]};
 const A={
  ov:()=>{ovSet(!U.ov)},
- tab:el=>{S.tab=el.dataset.v;U.edit=null;U.lopt=false;U.planId=null;U.pickFor=null;U.qaOpen=false;U.addStep=null;U.open=null;U.confirm=null;save();render()},
+ tab:el=>{S.tab=el.dataset.v;U.optSub='main';U.edit=null;U.lopt=false;U.planId=null;U.pickFor=null;U.qaOpen=false;U.addStep=null;U.open=null;U.confirm=null;save();render()},
  finish:()=>{
   const ls=lines(S.draft);
   if(!ls.length){toast('Noch nichts aufgeschrieben');return}
@@ -618,12 +683,14 @@ const A={
   if(L.max&&listCount(L)>=L.max){toast(L.name+' ist voll');return}
   if(!o.lists.includes(L.id))o.lists.push(L.id);U.open=null;save();vLists();if(S.cur==='master')toast('Zu '+L.name+' hinzugefügt')},
  rmFrom:el=>{const [t,s]=stepOf(el),o=s||t;if(o)o.lists=o.lists.filter(x=>x!==S.cur);U.open=null;save();vLists()},
+ osub:el=>{const v=el.dataset.v;if(v==='help')U.helpPage=0;U.optSub=v;U.confirm=null;vOpt();$('#main').scrollTop=0},
+ hpage:el=>{U.helpPage=Number(el.dataset.v);vOpt();$('#main').scrollTop=0},
  timer:el=>{S.timer=Number(el.dataset.v);U.timerEnd=null;save();vOpt()},
  copy:async()=>{const data=JSON.stringify({v:2,items:S.items,lists:S.lists});
   try{await navigator.clipboard.writeText(data);toast('Sicherung kopiert')}catch(e){$('#imp').value=data;$('#imp').select();toast('Kopieren blockiert: Text ist markiert, bitte selbst kopieren')}},
  imp:()=>{try{const d=JSON.parse($('#imp').value);if(!Array.isArray(d.items)||!Array.isArray(d.lists))throw 0;
   S.items=d.items;S.lists=d.lists.some(l=>l.id==='heute')?d.lists:[{id:'heute',name:'Heute',max:5}].concat(d.lists);migrate();save();toast('Wiederhergestellt');vOpt()}catch(e){toast('Das ist keine gültige Sicherung')}},
- wipe:()=>{if(U.confirm!=='wipe'){U.confirm='wipe';vOpt();return}S=fresh();S.tab='opt';U.confirm=null;save();render();toast('Alles gelöscht')}
+ wipe:()=>{if(U.confirm!=='wipe'){U.confirm='wipe';vOpt();return}S=fresh();S.tab='opt';U.confirm=null;U.optSub='data';save();render();toast('Alles gelöscht')}
 };
 function addStepNow(){const t=find(U.addStep),v=($('#ns').value||'').trim();if(!t)return;
  if(!v){U.addStep=null;vLists();return}
